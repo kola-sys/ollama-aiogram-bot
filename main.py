@@ -1,3 +1,5 @@
+from logging import warning
+
 import ollama
 from aiogram import Dispatcher, Bot
 from aiogram.types import Message
@@ -36,7 +38,6 @@ async def typing(message: Message):
     while True:
         await bot.send_chat_action(chat_id=message.chat.id, action=ChatAction.TYPING)
         await asyncio.sleep(4)
-        print('повтор')
 
 
 @dp.message(CommandStart())
@@ -50,7 +51,13 @@ async def start_message(message: Message):
                                )
         await message.answer(starting_with)
     else:
-        await message.answer('вообще-то мы уже начали. Чем могу помочь?')
+        try:
+            await message.delete()
+            warning = await message.answer('вообще-то мы уже начали. Чем могу помочь?')
+            await asyncio.sleep(2)
+            await warning.delete()
+        except:
+            pass
 
 
 @dp.message()
@@ -60,8 +67,14 @@ async def prompt_message(message: Message):
     user_id = message.from_user.id
     user_text = message.text
     if user_id in busy:
-        await message.answer('Пожалуйста, подождите ответ на предыдущее сообщение')
-        return
+        try:
+            await message.delete()
+            warning = await message.answer('Пожалуйста, подождите ответ на предыдущее сообщение')
+            await asyncio.sleep(2)
+            await warning.delete()
+            return
+        except:
+            pass
 
     busy.add(user_id)
     init_user_dialogs(user_id)
