@@ -62,27 +62,26 @@ async def start_message(message: Message):
 
 @dp.message()
 async def prompt_message(message: Message):
-    task = asyncio.create_task(typing(message))
-
     user_id = message.from_user.id
     user_text = message.text
+
     if user_id in busy:
         try:
             await message.delete()
             warning = await message.answer('Пожалуйста, подождите ответ на предыдущее сообщение')
             await asyncio.sleep(2)
             await warning.delete()
-            return
         except:
-            pass
+             pass
+        return
 
     busy.add(user_id)
     init_user_dialogs(user_id)
     dialogs[user_id].append({'role': 'user', 'content': message.text})
+
     try:
-
+        task = asyncio.create_task(typing(message))
         response = await client.chat(messages=dialogs[user_id], **config)
-
         dialogs[user_id].append({'role': response['message']['role'], 'content': response['message']['content']})
         await send_long_message(response['message']['content'], message)
     except Exception as e:
