@@ -14,16 +14,16 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 client = AsyncClient()
 
-busy=set()
+busy = set()
 dialogs = {}
 config = {
     'model': MODEL}
 
 
-def init_user_dialogs(user_id):
+def init_user_dialogs(user_id: str):
     if user_id not in dialogs:
         dialogs[user_id] = [{'role': "system",
-                             'content': 'Ты — локальная ИИ-модель qwen2.5:7b, работающая в Telegram-боте. '
+                             'content': 'Ты работаешь в Telegram-боте. '
                                         'Отвечай сразу на русском языке. Используй простое форматирование, '
                                         'удобное для чтения с экрана телефона.'}
                             ]
@@ -40,6 +40,16 @@ async def typing(message: Message):
         await asyncio.sleep(4)
 
 
+async def block_message(message: Message, answer_text: str):
+    try:
+        await message.delete()
+        warning = await message.answer(answer_text)
+        await asyncio.sleep(2)
+        await warning.delete()
+    except:
+        pass
+
+
 @dp.message(CommandStart())
 async def start_message(message: Message):
     if message.from_user.id not in dialogs:
@@ -51,13 +61,7 @@ async def start_message(message: Message):
                                )
         await message.answer(starting_with)
     else:
-        try:
-            await message.delete()
-            warning = await message.answer('вообще-то мы уже начали. Чем могу помочь?')
-            await asyncio.sleep(2)
-            await warning.delete()
-        except:
-            pass
+        await block_message(message, 'вообще-то мы уже начали. Чем могу помочь?')
 
 
 @dp.message()
@@ -66,13 +70,7 @@ async def prompt_message(message: Message):
     user_text = message.text
 
     if user_id in busy:
-        try:
-            await message.delete()
-            warning = await message.answer('Пожалуйста, подождите ответ на предыдущее сообщение')
-            await asyncio.sleep(2)
-            await warning.delete()
-        except:
-             pass
+        await block_message(message, 'Пожалуйста, подождите ответ на предыдущее сообщение')
         return
 
     busy.add(user_id)
