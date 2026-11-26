@@ -7,10 +7,10 @@ import asyncio
 def init_user_dialogs(user_id: str):
     if user_id not in data.dialogs:
         data.dialogs[user_id] = [{'role': "system",
-                             'content': 'Ты работаешь в Telegram-боте. '
-                                        'Отвечай сразу на русском языке. Используй простое форматирование, '
-                                        'удобное для чтения с экрана телефона.'}
-                            ]
+                                  'content': 'Ты работаешь в Telegram-боте. '
+                                             'Отвечай сразу на русском языке. Используй простое форматирование, '
+                                             'удобное для чтения с экрана телефона.'}
+                                 ]
 
 
 async def send_long_message(response: str, message: Message, maxlength: int = 4000):

@@ -4,8 +4,11 @@ from aiogram.types import Message
 import data
 import helpers
 from random import choice
+import logging
 
-router=Router()
+router = Router()
+logger = logging.getLogger(name=f'handler.{__name__}')
+
 
 @router.message(CommandStart())
 async def start_message(message: Message):
@@ -17,5 +20,7 @@ async def start_message(message: Message):
                                 ]
                                )
         await message.answer(starting_with)
+        logger.debug('доставлено сообщение на /start')
     else:
         await helpers.block_message(message, 'вообще-то мы уже начали. Чем могу помочь?')
+        logger.debug('сообшение /start удалено ботом')

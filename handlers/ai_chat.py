@@ -1,12 +1,13 @@
 from aiogram import Router
 from aiogram.types import Message
-from clients import client
 from asyncio import create_task
+import logging
+from clients import client
 import helpers
 import data
 
-
-router=Router()
+router = Router()
+logger = logging.getLogger(name=f'handler.{__name__}')
 
 
 @router.message()
@@ -15,6 +16,7 @@ async def prompt_message(message: Message):
 
     if user_id in data.busy:
         await helpers.block_message(message, 'Пожалуйста, подождите ответ на предыдущее сообщение')
+        logger.debug('сообшение удалено ботом')
         return
 
     data.busy.add(user_id)
@@ -29,8 +31,9 @@ async def prompt_message(message: Message):
              'content': response['message']['content']
              })
         await helpers.send_long_message(response['message']['content'], message)
+        logger.debug('сообшение от модели доставлено')
     except Exception as e:
-        print(f'произошла ошибка: {e}')
+        logger.error(e)
     finally:
         data.busy.discard(user_id)
         task.cancel()
